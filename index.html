@@ -286,13 +286,6 @@
       color: #c8c0b0;
       word-break: break-word;
     }
-    .win-card .card-image {
-      width: 80px;
-      height: 80px;
-      object-fit: cover;
-      border-radius: 3px;
-      flex-shrink: 0;
-    }
     .win-card .delete {
       position: absolute;
       top: 8px; right: 8px;
@@ -437,13 +430,13 @@
     }
     .link-preview:hover { border-color: #a58a5c; }
     .link-preview-thumb {
-      width: 100%; height: 160px;
+      width: 100%; aspect-ratio: 16 / 9;
       object-fit: cover;
       display: block;
       background: #1f1f1c;
     }
     .link-preview-thumb-placeholder {
-      width: 100%; height: 160px;
+      width: 100%; aspect-ratio: 16 / 9;
       background: #1f1f1c;
       display: flex;
       align-items: center;
@@ -506,7 +499,7 @@
     .spotlight.cat-family      { border-top: 1px solid #5a8a7066; }
     .spotlight.cat-inspiration { border-top: 1px solid #a58a5c88; }
 
-    .spotlight-text { flex: 1; }
+    .spotlight-text { flex: 1; min-width: 0; }
     .spotlight .card-meta {
       font-family: 'Raleway', sans-serif;
       font-size: 0.74em;
@@ -543,15 +536,6 @@
       color: #6a6a62;
       font-size: 0.76em;
       letter-spacing: 0.1em;
-    }
-    .spotlight img {
-      width: 100%;
-      max-width: 200px;
-      height: 200px;
-      object-fit: cover;
-      border-radius: 3px;
-      flex-shrink: 0;
-      align-self: center;
     }
 
     /* ── Inspire tab filters ── */
@@ -655,7 +639,7 @@
     .file-upload-area.has-file { border-color: #5a8a70; color: #5a8a70; border-style: solid; }
     .image-preview {
       width: 100%;
-      max-height: 200px;
+      max-height: 50vh;
       object-fit: contain;
       border-radius: 3px;
       margin-bottom: 12px;
@@ -756,6 +740,131 @@
     .text-size-btn--sm { font-size: 0.7em; }
     .text-size-btn--md { font-size: 0.82em; }
     .text-size-btn--lg { font-size: 0.95em; }
+
+    /* ── Photos ── shown large and uncropped, edge to edge in their card ── */
+    .photo {
+      display: block;
+      width: 100%;
+      padding: 0;
+      border: none;
+      background: #141412;
+      cursor: zoom-in;
+      overflow: hidden;
+    }
+    .photo img {
+      display: block;
+      width: 100%;
+      height: auto;
+      max-height: 75vh;
+      max-height: 75svh;       /* ignores Safari's collapsing toolbar */
+      object-fit: contain;     /* never crop: tall photos get quiet dark sides */
+    }
+    .photo:focus-visible { outline: 2px solid #a58a5c; outline-offset: 2px; }
+
+    /* Vault: a centred reading column, photo above the words */
+    #vault-list { max-width: 760px; margin: 0 auto; }
+    .category-filters { max-width: 760px; margin-left: auto; margin-right: auto; }
+    .add-form { max-width: 760px; margin-left: auto; margin-right: auto; }
+    .win-card-text { position: relative; }
+    .win-card .card-meta { padding-right: 96px; min-height: 24px; line-height: 1.5; }
+    .win-card .delete { top: -8px; right: -10px; }
+    .win-card .edit   { top: -8px; right: 26px; }
+    .win-card.has-photo {
+      flex-direction: column;
+      align-items: stretch;
+      gap: 0;
+      padding: 0;
+      margin-bottom: 20px;
+      overflow: hidden;
+    }
+    .win-card.has-photo .win-card-text { padding: 18px; }
+    .win-card.has-photo .delete { top: 10px; right: 8px; }
+    .win-card.has-photo .edit   { top: 10px; right: 44px; }
+
+    /* Inspire: photo leads, words sit beneath it */
+    .spotlight.has-photo {
+      flex-direction: column;
+      align-items: stretch;
+      gap: 0;
+      padding: 0;
+      max-width: 900px;
+      overflow: hidden;
+    }
+    .spotlight.has-photo .spotlight-text { position: relative; padding: 32px; }
+    /* Corner brackets move off the photo and onto the text panel */
+    .spotlight.has-photo::before,
+    .spotlight.has-photo::after { display: none; }
+    .spotlight.has-photo .spotlight-text::before,
+    .spotlight.has-photo .spotlight-text::after {
+      content: '';
+      position: absolute;
+      width: 20px; height: 20px;
+      pointer-events: none;
+    }
+    .spotlight.has-photo .spotlight-text::before {
+      top: 12px; left: 12px;
+      border-top: 1px solid #a58a5c44;
+      border-left: 1px solid #a58a5c44;
+    }
+    .spotlight.has-photo .spotlight-text::after {
+      bottom: 12px; right: 12px;
+      border-bottom: 1px solid #a58a5c44;
+      border-right: 1px solid #a58a5c44;
+    }
+    /* Landscape iPad / desktop: a tall photo sits beside its words */
+    @media (min-width: 900px) and (orientation: landscape) {
+      .spotlight.has-photo.is-tall { flex-direction: row; align-items: center; background: #1f1f1c; }
+      .spotlight.has-photo.is-tall .photo { flex: 0 0 56%; width: 56%; }
+    }
+
+    /* ── Full-screen photo viewer ── */
+    #viewer {
+      position: fixed;
+      inset: 0;
+      z-index: 900;
+      display: none;
+      align-items: center;
+      justify-content: center;
+      background: rgba(12,12,10,0.96);
+      cursor: zoom-out;
+    }
+    #viewer.open { display: flex; }
+    #viewer img { width: 100%; height: 100%; object-fit: contain; }
+    #viewer-close {
+      position: absolute;
+      top: 16px; right: 16px;
+      width: 44px; height: 44px;
+      border: 1px solid #a58a5c66;
+      border-radius: 2px;
+      background: rgba(20,20,18,0.8);
+      color: #c8c0b0;
+      font-size: 16px;
+      cursor: pointer;
+    }
+
+    /* ── Phone ── */
+    @media (max-width: 599px) {
+      header { padding: 12px 16px; gap: 12px; }
+      header::after { left: 16px; right: 16px; }
+      .header-icon svg { width: 26px; height: 42px; }
+      .header-text h1 { font-size: 1.05em; letter-spacing: 0.14em; }
+      .tabs { padding: 0; }
+      .tab { flex: 1; text-align: center; padding: 15px 8px; }
+      .content { padding: 16px 12px 24px; }
+      .spotlight { padding: 30px 24px; }
+      .spotlight .text { font-size: 1.12em; line-height: 1.7; }
+      .spotlight.has-photo .spotlight-text { padding: 26px 24px; }
+      .surprise-btn { margin: 18px auto; max-width: none; }
+      .add-form { padding: 18px 16px; }
+    }
+
+    /* ── Touch screens (phone and iPad) ── */
+    @media (pointer: coarse) {
+      .filter-btn, .surprise-btn, .text-size-btn { min-height: 44px; }
+      .text-size-btn { min-width: 36px; }
+      /* Under 16px, iOS zooms the whole page when a field is tapped */
+      .add-form input, .add-form select, .add-form textarea, #login-password { font-size: max(16px, 1em); }
+    }
   </style>
 </head>
 <body>
@@ -992,6 +1101,12 @@
     </div>
 
     <div class="status-bar" id="status-bar">Connecting to your vault...</div>
+  </div>
+
+  <!-- ── Full-screen photo viewer ── opened by tapping any photo -->
+  <div id="viewer" role="dialog" aria-modal="true" aria-label="Photo">
+    <img id="viewer-img" alt="">
+    <button id="viewer-close" aria-label="Close photo">✕</button>
   </div>
 
   <script>
@@ -1242,15 +1357,43 @@
       area.classList.add('has-file');
     });
 
+    // ── Photos ─────────────────────────────────────────────
+    // One builder for every photo, so the Vault and Inspire always match.
+    function photoHTML(url, title, lazy) {
+      return '<button type="button" class="photo" aria-label="View photo full screen">' +
+        '<img src="' + esc(url) + '" alt="' + esc(title || 'Photo') + '"' + (lazy ? ' loading="lazy"' : '') + '>' +
+      '</button>';
+    }
+
+    // Tap a photo to fill the screen; tap again, ✕ or Escape to close.
+    var viewer = document.getElementById('viewer');
+    var viewerOpener = null;
+    function closeViewer() {
+      if (!viewer.classList.contains('open')) return;
+      viewer.classList.remove('open');
+      document.body.style.overflow = '';
+      if (viewerOpener) viewerOpener.focus({ preventScroll: true });
+    }
+    document.addEventListener('click', function(e) {
+      var photo = e.target.closest('.photo');
+      if (!photo) return;
+      viewerOpener = photo;
+      var img = photo.querySelector('img');
+      document.getElementById('viewer-img').src = img.src;
+      document.getElementById('viewer-img').alt = img.alt;
+      viewer.classList.add('open');
+      document.body.style.overflow = 'hidden';
+      document.getElementById('viewer-close').focus();
+    });
+    viewer.addEventListener('click', closeViewer);
+    document.addEventListener('keydown', function(e) { if (e.key === 'Escape') closeViewer(); });
+
     // ── Render file attachment in cards ───────────────────
+    // (Photos are handled by photoHTML, not here.)
     function renderFileAttachment(fileURL, fileName, fileType) {
       if (!fileURL) return '';
       fileURL = esc(fileURL);
       fileName = esc(fileName);
-
-      if (isImage(fileType, fileName)) {
-        return '<img src="' + fileURL + '" class="card-image" style="width:80px;height:80px;object-fit:cover;border-radius:3px;flex-shrink:0;">';
-      }
 
       if (isAudio(fileType, fileName)) {
         return '<div class="audio-player">' +
@@ -1309,9 +1452,21 @@
       if (ytId) {
         var img = document.createElement('img');
         img.className = 'link-preview-thumb';
-        img.src = 'https://img.youtube.com/vi/' + ytId + '/hqdefault.jpg';
         img.alt = '';
-        img.onload = function() { a.replaceChild(img, thumbDiv); };
+        // Sharpest thumbnail first. Older videos lack it (YouTube answers with
+        // a tiny 120px placeholder), so fall back to the standard one.
+        var base = 'https://img.youtube.com/vi/' + ytId + '/';
+        var useStandard = function() {
+          img.onerror = null;
+          img.onload = function() { a.replaceChild(img, thumbDiv); };
+          img.src = base + 'hqdefault.jpg';
+        };
+        img.onerror = useStandard;
+        img.onload = function() {
+          if (img.naturalWidth <= 120) useStandard();
+          else a.replaceChild(img, thumbDiv);
+        };
+        img.src = base + 'maxresdefault.jpg';
       } else {
         fetch('https://api.microlink.io/?url=' + encodeURIComponent(url) + '&screenshot=false')
           .then(function(r) { return r.json(); })
@@ -1598,15 +1753,13 @@
       list.innerHTML = filtered.map(function(w) {
         var cat = w.category || 'Work';
         var color = catColor(cat);
-        var fileHTML = '';
-        if (w.fileURL) {
-          fileHTML = renderFileAttachment(w.fileURL, w.fileName, w.fileType);
-        } else if (w.image) {
-          fileHTML = '<img src="' + esc(w.image) + '" class="card-image" style="width:80px;height:80px;object-fit:cover;border-radius:3px;flex-shrink:0;">';
-        }
         var isImg = w.fileURL ? isImage(w.fileType, w.fileName) : !!w.image;
+        var fileHTML = isImg
+          ? photoHTML(w.fileURL || w.image, w.title, true)
+          : renderFileAttachment(w.fileURL, w.fileName, w.fileType);
 
-        return '<div class="win-card ' + getCatClass(cat) + '" data-id="' + w.firestoreId + '">' +
+        return '<div class="win-card ' + getCatClass(cat) + (isImg ? ' has-photo' : '') + '" data-id="' + w.firestoreId + '">' +
+          (isImg ? fileHTML : '') +
           '<div class="win-card-text">' +
             '<div class="card-meta">' +
               chevronSVG(color) +
@@ -1614,10 +1767,9 @@
             '</div>' +
             '<div class="text">' + renderText(w.text, w.type) + '</div>' +
             (!isImg ? fileHTML : '') +
+            '<button class="delete" data-id="' + w.firestoreId + '" aria-label="Delete entry">✕</button>' +
+            '<button class="edit" data-id="' + w.firestoreId + '">Edit</button>' +
           '</div>' +
-          (isImg ? fileHTML : '') +
-          '<button class="delete" data-id="' + w.firestoreId + '">✕</button>' +
-          '<button class="edit" data-id="' + w.firestoreId + '">Edit</button>' +
         '</div>';
       }).join('');
 
@@ -1668,7 +1820,7 @@
       var attachHTML = '';
       if (win.fileURL) {
         if (isImage(win.fileType, win.fileName)) {
-          attachHTML = '<img src="' + esc(win.fileURL) + '" style="width:100%;max-width:200px;height:200px;object-fit:cover;border-radius:3px;flex-shrink:0;align-self:center;">';
+          attachHTML = photoHTML(win.fileURL, win.title);
         } else if (isAudio(win.fileType, win.fileName)) {
           attachHTML = '<div class="audio-player" style="width:100%;">' +
             '<div class="audio-label">' + getFileIcon(win.fileType, win.fileName) + ' ' + (esc(win.fileName) || 'Audio') + '</div>' +
@@ -1687,24 +1839,33 @@
           '</a>';
         }
       } else if (win.image) {
-        attachHTML = '<img src="' + esc(win.image) + '" style="width:100%;max-width:200px;height:200px;object-fit:cover;border-radius:3px;flex-shrink:0;align-self:center;">';
+        attachHTML = photoHTML(win.image, win.title);
       }
 
       var isImg = win.fileURL ? isImage(win.fileType, win.fileName) : !!win.image;
 
       spotlight.innerHTML =
-        '<div class="spotlight ' + getCatClass(cat) + '">' +
+        '<div class="spotlight ' + getCatClass(cat) + (isImg ? ' has-photo' : '') + '">' +
+          (isImg ? attachHTML : '') +
           '<div class="spotlight-text">' +
             '<div class="card-meta">' +
               chevronSVG(color) +
               esc(cat) + (win.type ? ' · ' + esc(win.type) : '') + (win.title ? ' · ' + esc(win.title) : '') +
             '</div>' +
             '<div class="text">' + renderText(win.text, win.type) + '</div>' +
-            '<div class="spotlight-rule"><span class="spotlight-rule-mark">· · ·</span></div>' +
+            (win.text ? '<div class="spotlight-rule"><span class="spotlight-rule-mark">· · ·</span></div>' : '') +
             (!isImg ? attachHTML : '') +
           '</div>' +
-          (isImg ? attachHTML : '') +
         '</div>';
+
+      // Tall photos sit beside their words on a landscape iPad or desktop.
+      var photo = spotlight.querySelector('.photo img');
+      if (photo) {
+        var markShape = function() {
+          photo.closest('.spotlight').classList.toggle('is-tall', photo.naturalHeight > photo.naturalWidth);
+        };
+        if (photo.complete) markShape(); else photo.addEventListener('load', markShape);
+      }
 
       spotlight.querySelectorAll('.link-preview-placeholder').forEach(function(ph) {
         var url = ph.getAttribute('data-url');
